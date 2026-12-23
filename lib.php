@@ -105,6 +105,12 @@ function fetch_feed($feed) {
 	curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postData));
 	curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
+	// Do not wait forever if FlareSolverr hangs: this would block a web server worker indefinitely.
+	// Allow 10 seconds more than maxTimeout, so that FlareSolverr can report its own timeout first.
+	// FlareSolverr falls back to 60 seconds when maxTimeout is lower than 1.
+	curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+	curl_setopt($ch, CURLOPT_TIMEOUT, (int)ceil(($maxTimeout > 0 ? $maxTimeout : 60000) / 1000) + 10);
+
 	$array = json_decode(curl_exec($ch), true);
 
 
